@@ -5,7 +5,7 @@ Public routes
 |---|---|
 | `GET /` | Homepage |
 | `GET /d/:id` | Branded landing page (404 if unknown or disabled) |
-| `GET /raw/:id` | Lua source, `text/plain; charset=utf-8`. 404 unknown/disabled, 503 in maintenance mode, 304 with matching `If-None-Match` |
+| `GET /raw/:id` | Encoded Lua delivery wrapper, `text/plain; charset=utf-8`. The wrapper reconstructs and executes the stored source. This is obfuscation, not strong source protection. 404 unknown/disabled, 503 in maintenance mode, 304 with matching `If-None-Match` |
 | `GET /api/v1/public/status` | `{ name, tagline, maintenance, storage }` |
 
 Admin pages: `/admin/login`, `/admin`, `/admin/files`, `/admin/settings`.
