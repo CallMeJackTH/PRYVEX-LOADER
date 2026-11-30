@@ -213,6 +213,7 @@
   async function settingsPage() {
     const { settings, system } = await api('GET', 'settings');
     $('#s-tagline').value = settings.tagline;
+    $('#s-prank-image').value = settings.prankImageUrl || '';
     $('#s-maint').checked = !!settings.maintenance;
     const rows = [['Site URL', system.siteUrl], ['Blob storage', system.storage === 'ok' ? 'Connected' : 'Error']];
     for (const [name, ok] of Object.entries(system.configured)) rows.push([name, ok ? 'Set' : 'Missing']);
@@ -220,7 +221,11 @@
     $('#settings-form').addEventListener('submit', async (event) => {
       event.preventDefault();
       try {
-        await api('PUT', 'settings', { tagline: $('#s-tagline').value, maintenance: $('#s-maint').checked });
+        await api('PUT', 'settings', {
+          tagline: $('#s-tagline').value,
+          maintenance: $('#s-maint').checked,
+          prankImageUrl: $('#s-prank-image').value.trim(),
+        });
         toast('Settings saved');
       } catch (err) { toast(err.message, true); }
     });
