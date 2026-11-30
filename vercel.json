@@ -1,25 +1,81 @@
 {
-  "functions": { "api/h.js": { "maxDuration": 15 } },
+  "functions": {
+    "api/h.js": {
+      "maxDuration": 15
+    }
+  },
   "rewrites": [
-    { "source": "/raw/:id", "destination": "/api/h?route=raw/:id" },
-    { "source": "/d/:id", "destination": "/api/h?route=d/:id" },
-    { "source": "/api/v1/:path*", "destination": "/api/h?route=api/:path*" },
-    { "source": "/admin/login", "destination": "/admin/login.html" },
-    { "source": "/admin", "destination": "/admin/index.html" },
-    { "source": "/admin/files", "destination": "/admin/files.html" },
-    { "source": "/admin/settings", "destination": "/admin/settings.html" }
+    {
+      "source": "/",
+      "destination": "/api/h?route=bootstrap"
+    },
+    {
+      "source": "/home",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/raw/:id",
+      "destination": "/api/h?route=raw/:id"
+    },
+    {
+      "source": "/d/:id",
+      "destination": "/api/h?route=d/:id"
+    },
+    {
+      "source": "/api/v1/:path*",
+      "destination": "/api/h?route=api/:path*"
+    },
+    {
+      "source": "/admin/login",
+      "destination": "/admin/login.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin/files",
+      "destination": "/admin/files.html"
+    },
+    {
+      "source": "/admin/settings",
+      "destination": "/admin/settings.html"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "no-referrer" },
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        }
       ]
     },
-    { "source": "/admin(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+    {
+      "source": "/admin(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
   ]
 }
