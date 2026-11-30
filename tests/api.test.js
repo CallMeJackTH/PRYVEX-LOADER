@@ -78,7 +78,9 @@ test('raw endpoint returns an encoded Lua wrapper; landing page never shows sour
   const raw = await call({ route: 'raw/hub-one' });
   assert.equal(raw.statusCode, 200);
   assert.notEqual(raw.body, source);
-  assert.ok(raw.body.includes(Buffer.from(source, 'utf8').toString('hex')));
+  assert.ok(raw.body.includes('local function bxor'));
+  assert.ok(raw.body.includes('local state = '));
+  assert.ok(!raw.body.includes(Buffer.from(source, 'utf8').toString('hex')));
   assert.ok(!raw.body.includes('secret-marker'));
   assert.match(raw.headers['content-type'], /^text\/plain/);
   const again = await call({ route: 'raw/hub-one', headers: { 'if-none-match': raw.headers.etag } });
