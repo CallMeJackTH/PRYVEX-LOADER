@@ -30,6 +30,12 @@ function call({ method = 'GET', route, query = '', body, cookie, csrf, ip, heade
   });
 }
 
+async function apiSettings(cookie, csrf, body) {
+  const res = await call({ method: 'PUT', route: 'api/settings', cookie, csrf, body });
+  assert.equal(res.statusCode, 200);
+  return JSON.parse(res.body);
+}
+
 async function login(ip = nextIp()) {
   const res = await call({ method: 'POST', route: 'api/auth/login', body: { password: process.env.UPLOAD_PASSWORD }, ip });
   assert.equal(res.statusCode, 200);
@@ -87,6 +93,18 @@ test('raw endpoint returns an encoded Lua wrapper; landing page never shows sour
   assert.equal(view.urls.raw, 'https://pryvex.test/raw/hub-one');
   assert.ok(view.loader.includes('game:HttpGet("https://pryvex.test/raw/hub-one")'));
 
+  const browserRaw = await call({ route: 'raw/hub-one', headers: { accept: 'text/html' } });
+  assert.equal(browserRaw.statusCode, 200);
+  assert.match(browserRaw.headers['content-type'], /^text\/plain/); // no prank configured by default
+
+  const { settings: prankSettings } = await apiSettings(cookie, csrf, { prankImageUrl: 'https://images.example/prank.gif' });
+  assert.equal(prankSettings.prankImageUrl, 'https://images.example/prank.gif');
+  const prankPage = await call({ route: 'raw/hub-one', headers: { accept: 'text/html' } });
+  assert.equal(prankPage.statusCode, 200);
+  assert.match(prankPage.headers['content-type'], /^text\/html/);
+  assert.ok(prankPage.body.includes('https://images.example/prank.gif'));
+  assert.ok(!prankPage.body.includes('secret-marker'));
+
   const raw = await call({ route: 'raw/hub-one' });
   assert.equal(raw.statusCode, 200);
   assert.notEqual(raw.body, source);
@@ -123,6 +141,14 @@ test('duplicate slug returns 409 and bad uploads return 400/413', async () => {
   assert.equal((await make({ name: 'B', slug: 'same-one', source: 'b=2' })).statusCode, 409);
   assert.equal((await make({ name: 'C', source: 'a=1', filename: 'x.exe' })).statusCode, 400);
   assert.equal((await make({ name: 'D', source: 'x'.repeat(512 * 1024 + 1) })).statusCode, 413);
+});
+
+test('prank image URL only accepts HTTPS', async () => {
+  const { cookie, csrf } = await login();
+  for (const prankImageUrl of ['http://example.com/a.gif', 'javascript:alert(1)', 'https://user:pass@example.com/a.gif']) {
+    const res = await call({ method: 'PUT', route: 'api/settings', cookie, csrf, body: { prankImageUrl } });
+    assert.equal(res.statusCode, 400);
+  }
 });
 
 test('maintenance mode makes raw return 503; errors never leak internals', async () => {
