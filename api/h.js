@@ -42,22 +42,42 @@ function allowMethods(req, res, methods) {
   }
 }
 
-// Encode the original Lua as hex so casual browser visits do not display readable source.
- // This is obfuscation only: a client that receives and executes the payload can recover it.
+// Per-response rolling XOR encoding discourages casual source inspection.
+// This is client-side obfuscation, not cryptographic protection: the runtime must
+// contain the decoder and a determined user can still recover the source.
 function buildLuaPayload(source) {
-  const hex = Buffer.from(source, 'utf8').toString('hex');
+  const seed = randomInt(1, 256);
+  let state = seed;
+  const encoded = [...Buffer.from(source, 'utf8')].map((byte) => {
+    const encrypted = byte ^ state;
+    state = (state * 73 + 41) % 256;
+    return encrypted;
+  });
   return [
     '-- PRYVEX LOADER protected delivery payload',
-    'local encoded = "' + hex + '"',
+    'local encoded = {' + encoded.join(',') + '}',
+    'local state = ' + seed,
+    'local function bxor(a, b)',
+    '  local result, bit = 0, 1',
+    '  while a > 0 or b > 0 do',
+    '    local aa, bb = a % 2, b % 2',
+    '    if aa ~= bb then result = result + bit end',
+    '    a = math.floor(a / 2)',
+    '    b = math.floor(b / 2)',
+    '    bit = bit * 2',
+    '  end',
+    '  return result',
+    'end',
     'local bytes = {}',
-    'for i = 1, #encoded, 2 do',
-    '  bytes[#bytes + 1] = string.char(tonumber(encoded:sub(i, i + 1), 16))',
+    'for i = 1, #encoded do',
+    '  bytes[i] = string.char(bxor(encoded[i], state))',
+    '  state = (state * 73 + 41) % 256',
     'end',
     'local chunk, compileError = loadstring(table.concat(bytes))',
     'if not chunk then error(compileError) end',
     'return chunk()',
     '',
-  ].join('\n');
+  ].join('\\n');
 }
 
 async function rawRoute(req, res, id) {
