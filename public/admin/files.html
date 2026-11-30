@@ -1,1 +1,55 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Files · PRYVEX Admin</title>
+  <link rel="stylesheet" href="/admin/assets/css/admin.css">
+</head>
+<body data-page="files">
+  <nav class="nav">
+    <span class="brand">PRYVEX</span>
+    <a href="/admin" >Dashboard</a>
+    <a href="/admin/files" aria-current="page">Files</a>
+    <a href="/admin/settings" >Settings</a>
+    <button id="logout" class="small" type="button">Sign out</button>
+  </nav>
+  <main>
+    <h1>Lua files</h1>
+    <div class="toolbar">
+      <input id="q" class="grow" type="search" placeholder="Search by name or ID" aria-label="Search files">
+      <select id="filter" aria-label="Filter by status"><option value="">All</option><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select>
+      <button id="new-file" class="primary" type="button">New file</button>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>ID</th><th>Size</th><th>Status</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div>
+  </main>
+  <dialog id="editor">
+    <form id="editor-form" method="dialog">
+      <h2 id="editor-title">New file</h2>
+      <label for="f-name">Name</label>
+      <input id="f-name" type="text" maxlength="100" required>
+      <div id="slug-row"><label for="f-slug">Custom slug (optional)</label>
+      <input id="f-slug" type="text" maxlength="64" placeholder="Leave empty to generate an ID"></div>
+      <label for="f-source">Lua source (paste, or choose a .lua / .txt file below)</label>
+      <textarea id="f-source" spellcheck="false"></textarea>
+      <label for="f-upload">Upload file</label>
+      <input id="f-upload" type="file" accept=".lua,.txt">
+      <label class="check"><input id="f-enabled" type="checkbox" checked> Enabled</label>
+      <div id="links" class="row" hidden>
+        <button type="button" id="c-raw" class="small">Copy raw URL</button>
+        <button type="button" id="c-landing" class="small">Copy landing URL</button>
+        <button type="button" id="c-loader" class="small">Copy loader code</button>
+      </div>
+      <p id="editor-error" class="error" role="alert"></p>
+      <div class="row">
+        <button id="save" class="primary" type="submit">Save</button>
+        <button id="cancel" type="button">Cancel</button>
+        <button id="delete" class="danger spacer" type="button" hidden>Delete</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" hidden></div>
+  <script src="/admin/assets/js/admin.js"></script>
+</body>
+</html>

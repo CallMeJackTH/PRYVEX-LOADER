@@ -1,1 +1,27 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Dashboard · PRYVEX Admin</title>
+  <link rel="stylesheet" href="/admin/assets/css/admin.css">
+</head>
+<body data-page="dashboard">
+  <nav class="nav">
+    <span class="brand">PRYVEX</span>
+    <a href="/admin" aria-current="page">Dashboard</a>
+    <a href="/admin/files" >Files</a>
+    <a href="/admin/settings" >Settings</a>
+    <button id="logout" class="small" type="button">Sign out</button>
+  </nav>
+  <main>
+    <h1>Dashboard</h1>
+    <div id="stats" class="cards"></div>
+    <h2>Recently updated</h2>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>ID</th><th>Status</th><th>Updated</th></tr></thead><tbody id="recent"></tbody></table></div>
+  </main>
+  <div id="toast" class="toast" hidden></div>
+  <script src="/admin/assets/js/admin.js"></script>
+</body>
+</html>

@@ -1,1 +1,32 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Settings · PRYVEX Admin</title>
+  <link rel="stylesheet" href="/admin/assets/css/admin.css">
+</head>
+<body data-page="settings">
+  <nav class="nav">
+    <span class="brand">PRYVEX</span>
+    <a href="/admin" >Dashboard</a>
+    <a href="/admin/files" >Files</a>
+    <a href="/admin/settings" aria-current="page">Settings</a>
+    <button id="logout" class="small" type="button">Sign out</button>
+  </nav>
+  <main>
+    <h1>Settings</h1>
+    <form id="settings-form" class="panel">
+      <label for="s-tagline">Homepage tagline</label>
+      <input id="s-tagline" type="text" maxlength="140" required>
+      <label class="check"><input id="s-maint" type="checkbox"> Maintenance mode (raw endpoint returns 503)</label>
+      <div class="row"><button class="primary" type="submit">Save settings</button></div>
+    </form>
+    <h2>System</h2>
+    <ul id="system" class="sys panel"></ul>
+  </main>
+  <div id="toast" class="toast" hidden></div>
+  <script src="/admin/assets/js/admin.js"></script>
+</body>
+</html>

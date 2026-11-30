@@ -1,1 +1,23 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Sign in · PRYVEX Admin</title>
+  <link rel="stylesheet" href="/admin/assets/css/admin.css">
+</head>
+<body data-page="login">
+  <main class="login">
+    <h1>PRYVEX Admin</h1>
+    <form id="login-form" class="panel" autocomplete="on">
+      <label for="password">Admin password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <div class="row"><button class="primary" type="submit">Sign in</button></div>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </main>
+  <div id="toast" class="toast" hidden></div>
+  <script src="/admin/assets/js/admin.js"></script>
+</body>
+</html>
