@@ -1,2 +1,13 @@
-{"name":"pryvex-loader","version":"1.0.0","private":true,"type":"module","engines":{"node":">=20"},
-"scripts":{"test":"node test/run.mjs"},"dependencies":{"@vercel/blob":">=1.1.0"}}
+{
+  "name": "pryvex-loader",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lua hosting for Roblox loaders on Vercel with Vercel Blob storage.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check api/h.js && node --check lib/auth.js && node --check lib/blob.js && node --check lib/csrf.js && node --check lib/http.js && node --check lib/storage.js && node --check lib/validation.js && node --check public/assets/js/app.js && node --check public/admin/assets/js/admin.js"
+  },
+  "dependencies": { "@vercel/blob": "^2.3.0" }
+}

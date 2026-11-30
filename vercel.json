@@ -1,17 +1,25 @@
-{"functions":{"api/h.js":{"maxDuration":15}},
-"rewrites":[
-{"source":"/raw/:id","destination":"/api/h?r=raw&id=:id"},
-{"source":"/d/:id","destination":"/api/h?r=d&id=:id"},
-{"source":"/api/auth/login","destination":"/api/h?r=login"},
-{"source":"/api/auth/logout","destination":"/api/h?r=logout"},
-{"source":"/api/auth/session","destination":"/api/h?r=session"},
-{"source":"/api/files","destination":"/api/h?r=files"},
-{"source":"/api/files/:id","destination":"/api/h?r=file&id=:id"},
-{"source":"/api/health","destination":"/api/h?r=health"},
-{"source":"/api/storage/status","destination":"/api/h?r=storage"},
-{"source":"/admin","destination":"/admin.html"},
-{"source":"/admin/:path*","destination":"/admin.html"}],
-"headers":[{"source":"/(.*)","headers":[
-{"key":"X-Content-Type-Options","value":"nosniff"},
-{"key":"Referrer-Policy","value":"same-origin"},
-{"key":"X-Frame-Options","value":"DENY"}]}]}
+{
+  "functions": { "api/h.js": { "maxDuration": 15 } },
+  "rewrites": [
+    { "source": "/raw/:id", "destination": "/api/h?route=raw/:id" },
+    { "source": "/d/:id", "destination": "/api/h?route=d/:id" },
+    { "source": "/api/v1/:path*", "destination": "/api/h?route=api/:path*" },
+    { "source": "/admin/login", "destination": "/admin/login.html" },
+    { "source": "/admin", "destination": "/admin/index.html" },
+    { "source": "/admin/files", "destination": "/admin/files.html" },
+    { "source": "/admin/settings", "destination": "/admin/settings.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" }
+      ]
+    },
+    { "source": "/admin(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+  ]
+}
