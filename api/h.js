@@ -57,7 +57,7 @@ function buildLuaPayload(source) {
     'if not chunk then error(compileError) end',
     'return chunk()',
     '',
-  ].join('\\n');
+  ].join('\n');
 }
 
 async function rawRoute(req, res, id) {
