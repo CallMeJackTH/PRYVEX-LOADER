@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PRYVEX LOADER</title>
+  <meta name="description" content="PRYVEX LOADER delivers Lua scripts to Roblox loaders through short, stable links.">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body>
+  <header class="top">
+    <span class="wordmark small">PRYVEX LOADER</span>
+    <span id="status" class="status" aria-live="polite">Checking…</span>
+  </header>
+  <main class="home">
+    <section class="hero">
+      <p class="wordmark">PRYVEX</p>
+      <p class="wordmark-sub">LOADER</p>
+      <p id="tagline" class="tagline">Secure Lua delivery for Roblox.</p>
+    </section>
+    <section class="panel">
+      <h2>How it works</h2>
+      <p class="muted">Each script gets a short ID. Your loader requests the raw source from that ID and runs it. Landing pages show branding only, never the source.</p>
+      <ul class="facts">
+        <li><strong>/raw/ID</strong> returns the Lua source as plain text.</li>
+        <li><strong>/d/ID</strong> is the branded landing page you can share.</li>
+        <li>Disabled scripts and unknown IDs return 404.</li>
+      </ul>
+    </section>
+    <section class="panel">
+      <h2>Loader code</h2>
+      <p class="muted">Replace FILE_ID with the ID from your admin panel.</p>
+      <pre id="snippet" class="code" tabindex="0"></pre>
+    </section>
+  </main>
+  <footer class="foot">PRYVEX LOADER</footer>
+  <script src="/assets/js/app.js"></script>
+</body>
+</html>
