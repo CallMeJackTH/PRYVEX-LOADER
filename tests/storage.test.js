@@ -58,6 +58,24 @@ test('settings update and validation', async () => {
   await assert.rejects(storage.updateSettings({}), { status: 400 });
 });
 
+test('Vercel Blob ETag mismatch is retried as a concurrency conflict', async () => {
+  const index = JSON.stringify({ v: 1, rev: 0, files: {}, settings: { ...storage.DEFAULT_SETTINGS } });
+  let writes = 0;
+  setBackend({
+    async readText() { return { text: index, etag: 'etag-current' }; },
+    async writeText(_path, _text, options) {
+      writes += 1;
+      assert.equal(options.ifMatch, 'etag-current');
+      if (writes === 1) throw new Error('Error Vercel Blob: Precondition failed: ETag mismatch.');
+      return { etag: 'etag-next' };
+    },
+    async remove() {},
+  });
+  const updated = await storage.updateSettings({ maintenance: true });
+  assert.equal(updated.maintenance, true);
+  assert.equal(writes, 2);
+});
+
 test('validation rules', () => {
   assert.throws(() => validateSlug('../etc/passwd'), { status: 400 });
   assert.throws(() => validateSlug('a/b'), { status: 400 });
