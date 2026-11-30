@@ -30,6 +30,7 @@ async function dispatch(req, res) {
   const url = new URL(req.url, 'http://localhost');
   const segments = (url.searchParams.get('route') || '').split('/').filter(Boolean).map(decode);
   const env = process.env;
+  if (segments.length === 1 && segments[0] === 'bootstrap') return bootstrapRoute(req, res);
   if (segments[0] === 'raw' && segments.length === 2) return rawRoute(req, res, segments[1]);
   if (segments[0] === 'd' && segments.length === 2) return landingRoute(req, res, segments[1]);
   if (segments[0] === 'api') return apiRoute(req, res, segments.slice(1), url, env);
@@ -41,6 +42,29 @@ function allowMethods(req, res, methods) {
     res.setHeader('Allow', methods.join(', '));
     throw new HttpError(405, 'method_not_allowed', 'Method not allowed.');
   }
+}
+
+function bootstrapRoute(req, res) {
+  allowMethods(req, res, ['GET', 'HEAD']);
+  enforceRateLimit(`bootstrap:${clientIp(req)}`, 120, 60_000);
+  const source = [
+    '-- PRYVEX LOADER bootstrap. Protected source is fetched from the configured file ID.',
+    'local env = (getgenv and getgenv()) or _G',
+    'if type(env.Key) ~= "string" or env.Key == "" then error("Set getgenv().Key first.") end',
+    'if type(env.PryvexHandoffCode) ~= "string" or #env.PryvexHandoffCode ~= 64 or not env.PryvexHandoffCode:match("^[%da-fA-F]+$") then error("Set a valid getgenv().PryvexHandoffCode first.") end',
+    'local codePath = env.Code',
+    'if type(codePath) ~= "string" then error("Set getgenv().Code to the script path.") end',
+    'local id = codePath:match("^/d/([%w_-]+)$") or codePath:match("^/raw/([%w_-]+)$")',
+    'if not id then error("Invalid PRYVEX script path.") end',
+    'local url = "https://pryvex-loader.vercel.app/raw/" .. id',
+    'local ok, payload = pcall(function() return game:HttpGet(url) end)',
+    'if not ok or type(payload) ~= "string" or payload == "" then error("Could not download the protected loader.") end',
+    'local chunk, compileError = loadstring(payload)',
+    'if type(chunk) ~= "function" then error(compileError or "Could not compile the protected loader.") end',
+    'return chunk()',
+    '',
+  ].join('\\n');
+  return sendText(res, 200, source, { 'Cache-Control': 'no-store, max-age=0' });
 }
 
 // Per-response rolling XOR encoding discourages casual source inspection.
@@ -78,7 +102,7 @@ function buildLuaPayload(source) {
     'if not chunk then error(compileError) end',
     'return chunk()',
     '',
-  ].join('\\n');
+  ].join('\n');
 }
 
 async function rawRoute(req, res, id) {
