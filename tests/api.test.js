@@ -42,7 +42,7 @@ beforeEach(() => setBackend(createMemoryBackend()));
 test('root bootstrap returns Lua and resolves only a valid PRYVEX file path', async () => {
   const res = await call({ route: 'bootstrap' });
   assert.equal(res.statusCode, 200);
-  assert.match(res.headers['content-type'], /^text\\/plain/);
+  assert.ok(res.headers['content-type'].startsWith('text/plain'));
   assert.ok(res.body.includes('env.PryvexHandoffCode'));
   assert.ok(res.body.includes('env.Code'));
   assert.ok(res.body.includes('/raw/'));
