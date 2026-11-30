@@ -20,6 +20,9 @@
     <form id="settings-form" class="panel">
       <label for="s-tagline">Homepage tagline</label>
       <input id="s-tagline" type="text" maxlength="140" required>
+      <label for="s-prank-image">Raw page prank image / GIF URL</label>
+      <input id="s-prank-image" type="url" inputmode="url" maxlength="2048" placeholder="https://example.com/prank.gif">
+      <p class="muted">When someone opens a /raw/ link in a browser, show this image instead of the Lua wrapper. Executors still receive Lua. Leave blank to disable.</p>
       <label class="check"><input id="s-maint" type="checkbox"> Maintenance mode (raw endpoint returns 503)</label>
       <div class="row"><button class="primary" type="submit">Save settings</button></div>
     </form>
