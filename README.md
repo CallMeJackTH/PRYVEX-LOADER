@@ -20,11 +20,16 @@ npm run check     # JavaScript syntax check
 ```
 Run locally with `vercel dev` after `vercel env pull`.
 
-## Loader code
+## Root loader code
+The production root URL returns a small Lua bootstrap. The homepage is available at `/home`.
+
 ```lua
-local source = game:HttpGet("https://your-domain.vercel.app/raw/FILE_ID")
-loadstring(source)()
+getgenv().Code = "/d/FILE_ID"
+loadstring(game:HttpGet("https://pryvex-loader.vercel.app"))()
 ```
+
+The bootstrap accepts only a `/d/FILE_ID` or `/raw/FILE_ID` path, converts it to the encoded `/raw/FILE_ID` endpoint, and runs the returned wrapper. License and handoff verification remain in the protected Lua loader; the bootstrap does not replace those checks.
+
 
 ## Docs
 - `docs/API.md` – endpoints
