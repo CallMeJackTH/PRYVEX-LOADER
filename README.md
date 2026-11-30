@@ -24,11 +24,14 @@ Run locally with `vercel dev` after `vercel env pull`.
 The production root URL returns a small Lua bootstrap. The homepage is available at `/home`.
 
 ```lua
+getgenv().Key = "PRYVEX-XXXXXXX-XXXXXXX-XXXXXXX"
+getgenv().PryvexHandoffCode = "YOUR_64_CHARACTER_HANDOFF_CODE"
 getgenv().Code = "/d/FILE_ID"
+
 loadstring(game:HttpGet("https://pryvex-loader.vercel.app"))()
 ```
 
-The bootstrap accepts only a `/d/FILE_ID` or `/raw/FILE_ID` path, converts it to the encoded `/raw/FILE_ID` endpoint, and runs the returned wrapper. License and handoff verification remain in the protected Lua loader; the bootstrap does not replace those checks.
+The bootstrap requires a non-empty `Key`, a 64-character hexadecimal `PryvexHandoffCode`, and a `Code` path in `/d/FILE_ID` or `/raw/FILE_ID` format. It converts the ID to the encoded `/raw/FILE_ID` endpoint and runs the returned wrapper. License and handoff verification remain in the protected Lua loader; the bootstrap does not replace those checks. Never commit real keys or handoff codes.
 
 
 ## Docs
