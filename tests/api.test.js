@@ -67,7 +67,7 @@ test('admin API requires a session and a CSRF token', async () => {
   assert.equal(crossOrigin.statusCode, 403);
 });
 
-test('raw endpoint returns Lua as plain text; landing page never shows source', async () => {
+test('raw endpoint returns an encoded Lua wrapper; landing page never shows source', async () => {
   const { cookie, csrf } = await login();
   const source = 'print("secret-marker")';
   const created = await call({ method: 'POST', route: 'api/files', cookie, csrf, body: { name: 'Hub', slug: 'hub-one', source } });
