@@ -42,6 +42,24 @@ function allowMethods(req, res, methods) {
   }
 }
 
+// Encode the original Lua as hex so casual browser visits do not display readable source.
+ // This is obfuscation only: a client that receives and executes the payload can recover it.
+function buildLuaPayload(source) {
+  const hex = Buffer.from(source, 'utf8').toString('hex');
+  return [
+    '-- PRYVEX LOADER protected delivery payload',
+    'local encoded = "' + hex + '"',
+    'local bytes = {}',
+    'for i = 1, #encoded, 2 do',
+    '  bytes[#bytes + 1] = string.char(tonumber(encoded:sub(i, i + 1), 16))',
+    'end',
+    'local chunk, compileError = loadstring(table.concat(bytes))',
+    'if not chunk then error(compileError) end',
+    'return chunk()',
+    '',
+  ].join('\\n');
+}
+
 async function rawRoute(req, res, id) {
   allowMethods(req, res, ['GET', 'HEAD']);
   enforceRateLimit(`raw:${clientIp(req)}`, 300, 60_000);
@@ -51,7 +69,7 @@ async function rawRoute(req, res, id) {
   if (!file || !file.enabled || source === null) return sendText(res, 404, 'Not found');
   const etag = `"${file.sha256.slice(0, 32)}"`;
   if (req.headers['if-none-match'] === etag) return send(res, 304, undefined, { ETag: etag, 'Cache-Control': 'no-store' });
-  return sendText(res, 200, source, { ETag: etag });
+  return sendText(res, 200, buildLuaPayload(source), { ETag: etag });
 }
 
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
