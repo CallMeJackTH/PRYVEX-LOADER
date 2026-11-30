@@ -63,7 +63,7 @@ function bootstrapRoute(req, res) {
     'if type(chunk) ~= "function" then error(compileError or "Could not compile the protected loader.") end',
     'return chunk()',
     '',
-  ].join('\\n');
+  ].join('\n');
   return sendText(res, 200, source, { 'Cache-Control': 'no-store, max-age=0' });
 }
 
