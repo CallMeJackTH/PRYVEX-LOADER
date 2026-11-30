@@ -4,7 +4,7 @@ Lua hosting for Roblox loaders. Vercel hosts the site and a single serverless fu
 
 ## Features
 - Premium dark homepage, branded landing pages (`/d/ID`) that never show source
-- `/raw/ID` returns the Lua source as `text/plain` (with ETag / 304 support)
+- `/raw/ID` returns an encoded Lua delivery wrapper as `text/plain` (with ETag / 304 support); it obscures casual viewing but is not source-code protection
 - Admin panel: sign in, dashboard, upload or paste Lua, edit/replace, rename, enable/disable, delete, search and filter, custom slugs or generated IDs, copy raw URL, landing URL and loader code
 - Signed session cookie (HttpOnly, Secure, SameSite=Strict), CSRF token plus Origin check, per-IP rate limits, size and extension checks, strict ID validation (no path traversal)
 - Concurrent-write safety through Blob `ifMatch` ETags; conflicts return HTTP 409
@@ -30,7 +30,10 @@ loadstring(source)()
 - `docs/API.md` – endpoints
 - `docs/DEPLOYMENT.md` – deployment and verification checklist
 
+## Delivery note
+- The raw delivery endpoint wraps the Lua source as hexadecimal data and reconstructs it in the executor. This only discourages casual viewing; anyone who receives the payload can decode or capture the source. Do not put secrets or security-critical logic in client-delivered Lua.
+
 ## Known limits
 - Rate limiting is in-memory per serverless instance, so it is best-effort rather than a global limit.
 - Slugs are fixed at creation; "rename" changes the display name only.
-- The `/raw` endpoint is public by design: anyone who knows an ID can read that script.
+- The `/raw` endpoint is public by design: anyone who knows an ID can download the encoded payload and recover the script.
