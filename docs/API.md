@@ -5,7 +5,7 @@ Public routes
 |---|---|
 | `GET /` | Homepage |
 | `GET /d/:id` | Branded landing page (404 if unknown or disabled) |
-| `GET /raw/:id` | Encoded Lua delivery wrapper, `text/plain; charset=utf-8`. The wrapper reconstructs and executes the stored source. This is obfuscation, not strong source protection. 404 unknown/disabled, 503 in maintenance mode, 304 with matching `If-None-Match` |
+| `GET /raw/:id` | Encoded Lua delivery wrapper for executor-style requests (`Accept: */*`). Browser navigation (`Accept: text/html`) shows the optional Admin-configured prank image/GIF instead. This is obfuscation, not strong source protection. 404 unknown/disabled, 503 in maintenance mode, 304 with matching `If-None-Match` |
 | `GET /api/v1/public/status` | `{ name, tagline, maintenance, storage }` |
 
 Admin pages: `/admin/login`, `/admin`, `/admin/files`, `/admin/settings`.
@@ -32,7 +32,7 @@ Limits: source up to 512 KB, UTF-8 text without NUL bytes, `.lua`/`.txt` file na
 
 ## Settings (session required)
 - `GET /api/v1/settings` → `{ settings, system }` (`system` holds booleans only, never secret values)
-- `PUT /api/v1/settings` body `{ tagline?, maintenance? }`
+- `PUT /api/v1/settings` body `{ tagline?, maintenance?, prankImageUrl? }`. `prankImageUrl` must be blank or a valid HTTPS URL; when configured, direct browser visits to `/raw/:id` display that image while executor-style requests still receive Lua.
 
 ## Errors
 `{ "error": { "code": "...", "message": "..." } }` with status 400, 401, 403, 404, 405, 409, 413, 415, 429, 500 or 503. Internal errors never include details.
