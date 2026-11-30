@@ -39,6 +39,17 @@ async function login(ip = nextIp()) {
 before(() => setBackend(createMemoryBackend()));
 beforeEach(() => setBackend(createMemoryBackend()));
 
+test('root bootstrap returns Lua and resolves only a valid PRYVEX file path', async () => {
+  const res = await call({ route: 'bootstrap' });
+  assert.equal(res.statusCode, 200);
+  assert.match(res.headers['content-type'], /^text\\/plain/);
+  assert.ok(res.body.includes('env.PryvexHandoffCode'));
+  assert.ok(res.body.includes('env.Code'));
+  assert.ok(res.body.includes('/raw/'));
+  assert.ok(res.body.includes('loadstring(payload)'));
+  assert.ok(!res.body.includes('<html'));
+});
+
 test('login rejects a wrong password and sets a hardened cookie on success', async () => {
   const bad = await call({ method: 'POST', route: 'api/auth/login', body: { password: 'nope' } });
   assert.equal(bad.statusCode, 401);
