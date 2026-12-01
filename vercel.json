@@ -6,6 +6,10 @@
   },
   "rewrites": [
     {
+      "source": "/bootstrap",
+      "destination": "/api/h?route=bootstrap"
+    },
+    {
       "source": "/",
       "destination": "/api/h?route=bootstrap"
     },
