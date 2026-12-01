@@ -97,13 +97,15 @@ test('raw endpoint returns an encoded Lua wrapper; landing page never shows sour
   assert.equal(browserRaw.statusCode, 200);
   assert.match(browserRaw.headers['content-type'], /^text\/plain/); // no prank configured by default
 
+  // Raw delivery must remain Lua even when a client requests HTML.
   const { settings: prankSettings } = await apiSettings(cookie, csrf, { prankImageUrl: 'https://images.example/prank.gif' });
   assert.equal(prankSettings.prankImageUrl, 'https://images.example/prank.gif');
-  const prankPage = await call({ route: 'raw/hub-one', headers: { accept: 'text/html' } });
-  assert.equal(prankPage.statusCode, 200);
-  assert.match(prankPage.headers['content-type'], /^text\/html/);
-  assert.ok(prankPage.body.includes('https://images.example/prank.gif'));
-  assert.ok(!prankPage.body.includes('secret-marker'));
+  const htmlAccept = await call({ route: 'raw/hub-one', headers: { accept: 'text/html' } });
+  assert.equal(htmlAccept.statusCode, 200);
+  assert.match(htmlAccept.headers['content-type'], /^text\\/plain/);
+  assert.ok(htmlAccept.body.includes('local function bxor'));
+  assert.ok(!htmlAccept.body.includes('<!doctype html'));
+  assert.ok(!htmlAccept.body.includes('secret-marker'));
 
   const raw = await call({ route: 'raw/hub-one' });
   assert.equal(raw.statusCode, 200);
