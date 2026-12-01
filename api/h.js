@@ -112,22 +112,8 @@ async function rawRoute(req, res, id) {
   const { settings, file, source } = await storage.getRaw(id);
   if (settings.maintenance) return sendText(res, 503, 'Service unavailable', { 'Retry-After': '300' });
   if (!file || !file.enabled || source === null) return sendText(res, 404, 'Not found');
-  // Browsers advertise text/html during direct navigation. Executors generally
-  // request */*; they must continue receiving the Lua payload from this same URL.
-  const accept = String(req.headers.accept || '').toLowerCase();
-  if (accept.includes('text/html') && settings.prankImageUrl) {
-    const imageUrl = escapeHtml(settings.prankImageUrl);
-    const page = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>PRYVEX · Nice try</title>
-<style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#08090d;color:#f1f3f7;font-family:Arial,sans-serif}
-body{min-height:100vh;display:grid;place-items:center;padding:24px}
-main{width:min(100%,1100px);text-align:center}img{display:block;max-width:100%;max-height:82vh;width:auto;height:auto;margin:0 auto;object-fit:contain;border-radius:14px}
-p{margin:18px 0 0;color:#a8b5ff;font-size:13px;letter-spacing:.12em}
-</style></head><body><main><img src="${imageUrl}" alt="PRYVEX"><p>NOT THE SOURCE YOU WERE LOOKING FOR :)</p></main></body></html>`;
-    return sendHtml(res, 200, page, { 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" });
-  }
+  // Raw delivery is machine-readable Lua only. Do not vary the body by Accept:
+  // executors may send text/html and must still receive Lua source.
   const etag = `"${file.sha256.slice(0, 32)}"`;
   if (req.headers['if-none-match'] === etag) return send(res, 304, undefined, { ETag: etag, 'Cache-Control': 'no-store' });
   return sendText(res, 200, buildLuaPayload(source), { ETag: etag });
